@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เว็บไซต์ขายรถยนต์</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+        }
+        #cars {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ccc;
+        }
+        .card img {
+            width: 100%;
+            border-radius: 8px;
+        }
+        .price {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>เว็บไซต์ขายรถยนต์</h1>
+    <div id="cars"></div>
+
+    <script>
+        fetch('cars.json')
+            .then(response => response.json())
+            .then(data => {
+                const cars = document.getElementById('cars');
+
+                data.forEach(car => {
+                    cars.innerHTML += `
+                        <div class="card">
+                            <img src="${car.image}" alt="${car.name}">
+                            <h2>${car.name}</h2>
+                            <p>${car.description}</p>
+                            <p class="price">
+                                ราคา ${car.price.toLocaleString()} บาท
+                            </p>
+                        </div>
+                    `;
+                });
+            })
+            .catch(error => {
+                console.error('เกิดข้อผิดพลาด:', error);
+            });
+    </script>
+
+</body>
+</html>

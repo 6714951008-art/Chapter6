@@ -1,0 +1,38 @@
+
+[
+  {
+    "id": 1,
+    "name": "Toyota Camry",
+    "price": 1200000,
+    "image": "https://placehold.co/300x200",
+    "description": "รถยนต์ Toyota Camry"
+  },
+  {
+    "id": 2,
+    "name": "Honda Accord",
+    "price": 1500000,
+    "image": "https://placehold.co/300x200",
+    "description": "รถยนต์ Honda Accord"
+  },
+  {
+    "id": 3,
+    "name": "Ford F-150",
+    "price": 1800000,
+    "image": "https://placehold.co/300x200",
+    "description": "รถกระบะ Ford F-150"
+  },
+  {
+    "id": 4,
+    "name": "BMW 3 Series",
+    "price": 2500000,
+    "image": "https://placehold.co/300x200",
+    "description": "รถยนต์ BMW 3 Series"
+  },
+  {
+    "id": 5,
+    "name": "Porsche 911 GT3 RS",
+    "price": 25000000,
+    "image": "https://placehold.co/300x200",
+    "description": "รถยนต์ Porsche 911 GT3 RS"
+  }
+]
