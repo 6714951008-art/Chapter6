@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homework - COCO-SSD AI Object Detection</title>
+
+    <!-- TensorFlow.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+
+    <!-- COCO-SSD Model -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            text-align: center;
+            padding: 30px 15px;
+        }
+
+        .container {
+            background: white;
+            max-width: 800px;
+            margin: auto;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 3px 15px #ccc;
+        }
+
+        h1 {
+            color: #1e40af;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 15px;
+            font-size: 16px;
+        }
+
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+            margin-top: 20px;
+            border-radius: 10px;
+        }
+
+        #status {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        #results {
+            text-align: left;
+            margin: 20px auto;
+            max-width: 500px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>AI ตรวจจับวัตถุด้วย COCO-SSD</h1>
+
+    <p>อัปโหลดรูปภาพเพื่อให้ AI ตรวจจับวัตถุในภาพ</p>
+
+    <input type="file" id="upload" accept="image/*">
+
+    <br>
+
+    <button id="detectButton" disabled>
+        ตรวจจับวัตถุ
+    </button>
+
+    <p id="status">กำลังโหลดโมเดล AI...</p>
+
+    <canvas id="canvas"></canvas>
+
+    <div id="results"></div>
+
+</div>
+
+<script>
+    let model;
+    let selectedImage = null;
+
+    const upload = document.getElementById("upload");
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const status = document.getElementById("status");
+    const detectButton = document.getElementById("detectButton");
+    const results = document.getElementById("results");
+
+    // โหลดโมเดล COCO-SSD
+    async function loadModel() {
+        try {
+            status.innerText = "กำลังโหลดโมเดล COCO-SSD...";
+
+            model = await cocoSsd.load();
+
+            status.innerText = "โหลดโมเดลสำเร็จแล้ว พร้อมใช้งาน";
+
+            detectButton.disabled = false;
+
+        } catch (error) {
+            console.error(error);
+            status.innerText = "โหลดโมเดลไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต";
+        }
+    }
+
+    // เลือกรูปภาพ
+    upload.addEventListener("change", function(event) {
+
+        const file = event.target.files[0];
+
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            alert("กรุณาเลือกไฟล์รูปภาพ");
+            return;
+        }
+
+        const image = new Image();
+
+        image.onload = function() {
+
+            selectedImage = image;
+
+            canvas.width = image.naturalWidth;
+            canvas.height = image.naturalHeight;
+
+            ctx.drawImage(image, 0, 0);
+
+            results.innerHTML = "";
+
+            status.innerText = "เลือกรูปภาพแล้ว พร้อมตรวจจับ";
+
+            URL.revokeObjectURL(image.src);
+        };
+
+        image.src = URL.createObjectURL(file);
+    });
+
+    // ตรวจจับวัตถุ
+    async function detectObjects() {
+
+        if (!model) {
+            alert("กรุณารอให้โมเดลโหลดเสร็จก่อน");
+            return;
+        }
+
+        if (!selectedImage) {
+            alert("กรุณาเลือกรูปภาพก่อน");
+            return;
+        }
+
+        detectButton.disabled = true;
+        status.innerText = "กำลังตรวจจับวัตถุ...";
+
+        try {
+
+            const predictions = await model.detect(selectedImage);
+
+            canvas.width = selectedImage.naturalWidth;
+            canvas.height = selectedImage.naturalHeight;
+
+            ctx.drawImage(selectedImage, 0, 0);
+
+            results.innerHTML = "<h3>ผลการตรวจจับ</h3>";
+
+            predictions.forEach((item, index) => {
+
+                const [x, y, width, height] = item.bbox;
+
+                // วาดกรอบรอบวัตถุ
+                ctx.strokeStyle = "#00cc44";
+                ctx.lineWidth = Math.max(2, canvas.width / 300);
+                ctx.strokeRect(x, y, width, height);
+
+                // แสดงชื่อและความมั่นใจ
+                const label = item.class + " " +
+                    (item.score * 100).toFixed(1) + "%";
+
+                ctx.font = "bold 16px Arial";
+
+                const textWidth = ctx.measureText(label).width;
+
+                ctx.fillStyle = "#00cc44";
+                ctx.fillRect(
+                    x,
+                    Math.max(0, y - 25),
+                    textWidth + 10,
+                    25
+                );
+
+                ctx.fillStyle = "white";
+                ctx.fillText(label, x + 5, Math.max(17, y - 7));
+
+                results.innerHTML +=
+                    `<p>${index + 1}. ${item.class} : ${(item.score * 100).toFixed(1)}%</p>`;
+            });
+
+            if (predictions.length === 0) {
+                results.innerHTML += "<p>ไม่พบวัตถุในภาพ</p>";
+            }
+
+            status.innerText =
+                "ตรวจจับเสร็จเรียบร้อย พบ " +
+                predictions.length + " รายการ";
+
+        } catch (error) {
+
+            console.error(error);
+            status.innerText = "เกิดข้อผิดพลาดในการตรวจจับ";
+
+        } finally {
+
+            detectButton.disabled = false;
+        }
+    }
+
+    detectButton.addEventListener("click", detectObjects);
+
+    // เริ่มโหลดโมเดล
+    loadModel();
+
+</script>
+
+</body>
+</html>

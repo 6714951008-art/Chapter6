@@ -1,0 +1,7 @@
+
+# Homework Chapter 6
+# AI Model: COCO-SSD with TensorFlow.js
+# Python 3.10 or newer
+# No external Python packages required.
+# Local web server uses Python built-in http.server.
+# TensorFlow.js and COCO-SSD are loaded from CDN.
